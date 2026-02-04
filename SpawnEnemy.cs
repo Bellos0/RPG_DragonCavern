@@ -1,0 +1,62 @@
+using UnityEngine;
+
+public class SpawnEnemy : MonoBehaviour
+{
+
+    [SerializeField] GameObject[] spawnObject;
+    [SerializeField] Transform[] spawnPointsArray;
+    float spawnerTime = 5f;
+    float timeDelay;
+    private float currentTime;
+    LogicalScript logicalScript;
+
+
+    private void Awake()
+    {
+        logicalScript = GameObject.FindObjectOfType<LogicalScript>();
+        currentTime = spawnerTime;
+    }
+
+
+    void Respawner()
+    {
+        int spawnPointIndex = Random.Range(0, spawnPointsArray.Length);
+        Vector3 spawnPoint = spawnPointsArray[spawnPointIndex].position;
+        GameObject EnemyObject = SpawnCreature();
+
+        Instantiate(EnemyObject, spawnPoint, Quaternion.identity);
+
+
+
+    }
+
+    private GameObject SpawnCreature()
+    {
+        // throw new System.NotImplementedException();
+        int spawnIndex = Random.Range(0, spawnObject.Length);
+        GameObject creature = spawnObject[spawnIndex];
+        return creature;
+
+    }
+
+    private void Update()
+    {
+        currentTime = currentTime - Time.deltaTime - DelayTime();
+        if (currentTime < 0 && logicalScript.respawnCodition <16)
+        {
+            Respawner();
+           logicalScript.respawnCodition++;
+            currentTime = spawnerTime;
+        }
+    }
+
+    private float DelayTime()
+    {
+        do
+        {
+            timeDelay = Random.Range(0, spawnerTime / 3);
+
+        } while (timeDelay == 0);
+        return timeDelay;
+    }
+}

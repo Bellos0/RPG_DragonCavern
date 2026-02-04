@@ -1,0 +1,62 @@
+using UnityEngine;
+
+public class EnemyScript : Common
+{
+
+    bool playerDetected;
+    [SerializeField] protected float startX;
+    float MaxDistance;
+    protected override void Awake()
+    {
+        base.Awake();
+        maxHP = 20f;
+        currentHP = maxHP;
+        MaxDistance = 2f;
+    }
+    // Start is called before the first frame update
+    protected virtual void Start() => startX = transform.position.x;
+
+    // Update is called once per frame
+    protected override void Update()
+    {
+        HandleCollision();
+        HandleAnimator();
+        HandleFlip();
+        Motion(0);
+        HandleAttack();
+    }
+
+    public float GetMaxDistance() => MaxDistance;
+
+    protected override void HandleCollision()
+    {
+        base.HandleCollision();
+        playerDetected = Physics2D.OverlapCircle(transform.position, attackRadius, whatisTarget);
+    }
+
+    protected override void HandleAttack()
+    {
+        if (playerDetected)
+            anim.SetTrigger("attacked");
+    }
+
+    protected override void Motion(float movespeed)
+    {
+        rb.velocity = new Vector2(EfaceR * movespeed, rb.velocity.y);
+        float distance = Mathf.Abs(transform.position.x - startX);
+        if (distance >= MaxDistance)
+        {
+            rb.velocity *= -1;
+            startX = transform.position.x;
+        }
+    }
+
+    protected override void HandleFlip()
+    {
+        if (rb.velocity.x > 0 && EfaceR < 0)
+            Flip();
+        if (rb.velocity.x < 0 && EfaceR > 0)
+            Flip();
+    }
+
+}
