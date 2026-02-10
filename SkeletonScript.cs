@@ -7,6 +7,7 @@ public class SkeletonScript : EnemyScript
 
     protected override void Start()
     {
+        strenght = 3;
         base.Start();
     }
 

@@ -1,39 +1,85 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class UIScript : MonoBehaviour
 {
-    GameObject overScene;
+    // [SerializeField] GameObject overScene;
 
     [SerializeField] TextMeshProUGUI playerHPIndex;
+    [SerializeField] TextMeshProUGUI playerMaxHP;
     float PlayerHP;
     public static UIScript service;
-
+   public static string sceneCurrent;
+    [SerializeField] GameObject MenuPanel;
     [SerializeField] PlayerScript playerScript;
+    public ExitScript exitScript;
+    public LogicalScript logicalScript;
 
-    private void Awake() => service = this;
+    private void Awake()
+    {
+        service = this;
+        exitScript = ExitScript.service;
+        logicalScript = LogicalScript.instance;
+    }
+
     private void Start()
     {
 
     }
 
 
-    private void Update() => PlayerHP_UI();
-
-
-    public void gameover() => overScene.SetActive(true);
-    public void startgame()
+    private void Update()
     {
-        // level1Scene.SetActive(true);
+        PlayerHP_UI();
+        HandleExit();
+        if (Input.GetKeyDown(KeyCode.P))
+        {
+            MenuPanel.SetActive(true);
+        }
     }
 
-    public void endgame()
+    /// <summary>
+    /// link den method save trong logicalScript
+    /// </summary>
+    public void SaveGame()
     {
-        Application.Quit();
+        logicalScript.Save(playerScript);
     }
 
-    public void PlayerHP_UI() => playerHPIndex.text = getPlayerHP();
+
+    /// <summary>
+    /// link den load game trong logicalScript  
+    /// </summary>
+    public void LoadGame()
+    {
+        logicalScript.LoadSave(playerScript);
+    }
+
+    private void HandleExit()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            gameover();
+        }
+    }
+
+
+    public void gameover()
+    {
+        sceneCurrent = SceneManager.GetActiveScene().name;
+        SceneManager.LoadScene(2);
+    }
+    
+
+   
+
+    public void PlayerHP_UI()
+    {
+        playerHPIndex.text = getPlayerHP();
+        playerMaxHP.text = getMaxHP();
+    }
 
     public string getPlayerHP()
     {
@@ -41,4 +87,11 @@ public class UIScript : MonoBehaviour
         PlayerHP = playerScript.GetHP();
         return $"{currentHP} ";
     }
+
+    public string getMaxHP()
+    {
+        int maxHP = Convert.ToInt32(playerScript.GetMaxHP());
+        return $"/{maxHP} ";
+    }
+
 }

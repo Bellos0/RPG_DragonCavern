@@ -9,7 +9,7 @@ public class SpawnEnemy : MonoBehaviour
     float timeDelay;
     private float currentTime;
     LogicalScript logicalScript;
-
+   [SerializeField] private int SpawnLimited;
 
     private void Awake()
     {
@@ -27,7 +27,7 @@ public class SpawnEnemy : MonoBehaviour
         Instantiate(EnemyObject, spawnPoint, Quaternion.identity);
 
 
-
+        
     }
 
     private GameObject SpawnCreature()
@@ -42,10 +42,15 @@ public class SpawnEnemy : MonoBehaviour
     private void Update()
     {
         currentTime = currentTime - Time.deltaTime - DelayTime();
-        if (currentTime < 0 && logicalScript.respawnCodition <16)
+        HandleSpawner();
+    }
+
+    private void HandleSpawner()
+    {
+        if (currentTime < 0 && logicalScript.respawnCodition < SpawnLimited)
         {
             Respawner();
-           logicalScript.respawnCodition++;
+            logicalScript.respawnCodition++;
             currentTime = spawnerTime;
         }
     }

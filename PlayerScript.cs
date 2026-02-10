@@ -1,21 +1,30 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerScript : Common
 {
     Vector2 playerVel;
+    private string sceneCurrent;
     public static PlayerScript Instance;
     [SerializeField] public UIScript UIScript;
+
+    public string SceneCurrent { get => sceneCurrent; set => sceneCurrent = value; }
+
     protected override void Awake()
     {
         base.Awake();
-        maxHP = 30f;
-        Instance = this;
-        currentHP = maxHP;
-        //rb = GetComponent<Rigidbody2D>();
-    }
-    // Start is called before the first frame update
-    void Start() => Instance = this;
 
+        Instance = this;
+        strenght = 6;
+        
+    }
+
+    protected override void Start()
+    {
+        base.Start();
+        sceneCurrent = SceneManager.GetActiveScene().name;
+
+    }
     // Update is called once per frame
     protected override void Update()
     {
@@ -26,11 +35,10 @@ public class PlayerScript : Common
         Motion(5f);
         Jump(isGrounded);
         playerVel = rb.velocity;
-      //UIScript.getPlayerHP();
     }
 
     public float GetMaxHP() => maxHP;
-    public float GetHP() => currentHP;
+    public float GetHP() => CurrentHP;
 
 
     protected override void TakeDamage(int damage) => base.TakeDamage(damage);
@@ -75,11 +83,28 @@ public class PlayerScript : Common
         {
             if (Input.GetKeyDown(KeyCode.W))
             {
-                float jumpF = 5f;
+                float jumpF = 6f;
                 rb.velocity = Vector2.up * jumpF;
             }
         }
         else
             return;
     }
+
+    /// <summary>
+    /// dung de trigger chest, reward khi player cham vao 1 cai gi do
+    /// don gian nhat la hoi mau
+    /// dung ontrigger o player khong phai o item, vi khi item drop xuong no cung se va cham voi map, cung tinhs la ontrigger vs map, nen se khong kich hoat duoc ontrigger neu de o item
+    /// </summary>
+    /// <param name="collision"></param>
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        CurrentHP += 2 * logicalScript.levelIndex;
+        if (CurrentHP > maxHP)
+            CurrentHP = maxHP;
+        Destroy(collision.gameObject, 2f);
+
+
+    }
+
 }

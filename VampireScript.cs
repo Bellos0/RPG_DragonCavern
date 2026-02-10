@@ -7,6 +7,7 @@ public class VampireScript : EnemyScript
     // Start is called before the first frame update
     protected override void Start()
     {
+        strenght = 4;
         base.Start();
     }
 

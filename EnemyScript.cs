@@ -2,19 +2,24 @@ using UnityEngine;
 
 public class EnemyScript : Common
 {
-
+   [SerializeField] GameObject[] itemDrop;
     bool playerDetected;
     [SerializeField] protected float startX;
     float MaxDistance;
     protected override void Awake()
     {
         base.Awake();
-        maxHP = 20f;
-        currentHP = maxHP;
+        
         MaxDistance = 2f;
     }
     // Start is called before the first frame update
-    protected virtual void Start() => startX = transform.position.x;
+    // protected virtual void Start() => startX = transform.position.x;
+
+    protected override void Start()
+    {
+        base.Start();
+        startX = transform.position.x;
+    }
 
     // Update is called once per frame
     protected override void Update()
@@ -59,4 +64,16 @@ public class EnemyScript : Common
             Flip();
     }
 
+    protected override void Die()
+    {
+        DropItem();
+        base.Die();
+        
+    }
+
+    void DropItem()
+    {
+        int index = Random.Range(0, itemDrop.Length);
+        Instantiate(itemDrop[index], new Vector3(transform.position.x, transform.position.y +3f, transform.position.z), Quaternion.identity);
+    }
 }

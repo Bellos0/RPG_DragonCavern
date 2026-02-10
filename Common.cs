@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using UnityEngine;
 
@@ -7,7 +8,7 @@ public class Common : MonoBehaviour
     protected Collider2D cd;
     protected Animator anim;
     private static Common instance;
-
+  public  LogicalScript logicalScript;
 
     [Space]
     [Header("Attack Settings")]
@@ -20,8 +21,9 @@ public class Common : MonoBehaviour
 
     [Space]
     [Header("Object Index")]
-    [SerializeField] protected float maxHP = 10f;
-    [SerializeField] protected float currentHP;
+    [SerializeField] protected float maxHP;
+    [SerializeField] protected int strenght = 6;
+    [SerializeField] private float currentHP;
     protected bool faceRight = true;
     [SerializeField] protected int EfaceR = 1;
     protected bool isMove = true;
@@ -30,6 +32,9 @@ public class Common : MonoBehaviour
     [Header("Ground Check")]
     [SerializeField] protected LayerMask whatisGround;
     protected bool isGrounded;
+
+    public float CurrentHP { get => currentHP; set => currentHP = value; }
+
     //------------------------
 
     protected virtual void Awake()
@@ -42,10 +47,13 @@ public class Common : MonoBehaviour
         if (cd == null)
             cd = GetComponent<Collider2D>();
         anim = GetComponentInChildren<Animator>();
+        logicalScript = GameObject.FindAnyObjectByType<LogicalScript>();
     }
     // Start is called before the first frame update
-    void Start()
+   protected virtual void Start()
     {
+        maxHP = strenght*logicalScript.levelIndex*5f;
+        CurrentHP = maxHP;  
 
     }
 
@@ -78,9 +86,9 @@ public class Common : MonoBehaviour
 
     public void EnableMotion(bool enable) => isMove = enable;
 
-    protected virtual void HeavyAttack() => TakeDamage(3);
+    protected virtual void HeavyAttack() => TakeDamage(Convert.ToInt32(logicalScript.levelIndex*1.5f));
 
-    protected virtual void SoftAttack() => TakeDamage(1);
+    protected virtual void SoftAttack() => TakeDamage(logicalScript.levelIndex*1);
 
     protected virtual void HandleAnimator()
     {
@@ -98,18 +106,18 @@ public class Common : MonoBehaviour
 
     protected virtual void TakeDamage(int damage)
     {
-        currentHP = currentHP - damage;
-        if (currentHP <= 0)
+        CurrentHP =(int)(CurrentHP - damage*logicalScript.levelIndex*0.8f);
+        if (CurrentHP <= 0)
             Die();
     }
 
-    private void Die()
+    protected virtual void Die()
     {
         //throw new NotImplementedException();
         anim.enabled = false;
         cd.enabled = false;
         rb.gravityScale = 20;
-        Destroy(gameObject, 2);
+        Destroy(gameObject, .2f);
     }
 
 
