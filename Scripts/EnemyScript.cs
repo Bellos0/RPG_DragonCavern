@@ -1,0 +1,86 @@
+using UnityEngine;
+
+public class EnemyScript : Common
+{
+   [SerializeField] GameObject[] itemDrop;
+    bool playerDetected;
+    [SerializeField] protected float startX;
+    float MaxDistance;
+    protected override void Awake()
+    {
+        base.Awake();
+        
+        MaxDistance = 2f;
+    }
+    // Start is called before the first frame update
+    // protected virtual void Start() => startX = transform.position.x;
+
+    protected override void Start()
+    {
+        base.Start();
+        startX = transform.position.x;
+    }
+
+    // Update is called once per frame
+    protected override void Update()
+    {
+        HandleCollision();
+        HandleAnimator();
+        HandleFlip();
+        Motion(0);
+        HandleAttack();
+    }
+
+    public float GetMaxDistance() => MaxDistance;
+
+    protected override void HandleCollision()
+    {
+        base.HandleCollision();
+        playerDetected = Physics2D.OverlapCircle(transform.position, attackRadius, whatisTarget);
+    }
+
+    protected override void HandleAttack()
+    {
+        if (playerDetected)
+            anim.SetTrigger("attacked");
+    }
+
+    protected override void Motion(float movespeed)
+    {
+        rb.velocity = new Vector2(EfaceR * movespeed, rb.velocity.y);
+        float distance = Mathf.Abs(transform.position.x - startX);
+        if (distance >= MaxDistance)
+        {
+            rb.velocity *= -1;
+            startX = transform.position.x;
+        }
+    }
+
+    protected override void HandleFlip()
+    {
+        if (rb.velocity.x > 0 && EfaceR < 0)
+            Flip();
+        if (rb.velocity.x < 0 && EfaceR > 0)
+            Flip();
+    }
+
+
+    [ContextMenu("Die Trigger")]
+    protected override void Die()
+    {
+        DropItem();
+        base.Die();
+        
+    }
+
+
+    /// <summary>
+    /// su dung de drop item sau khi monter chet.
+    /// 
+    /// </summary>
+    void DropItem()
+    {
+        int index = Random.Range(0, itemDrop.Length);
+        Instantiate(itemDrop[index], new Vector3(transform.position.x, transform.position.y +3f, transform.position.z), Quaternion.identity);
+    }
+}
