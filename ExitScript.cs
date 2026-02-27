@@ -17,6 +17,12 @@ public class ExitScript : MonoBehaviour
 
     }
 
+    // Update is called once per frame
+    void Update()
+    {
+
+    }
+
     public void exit()
     {
         Application.Quit();
@@ -27,18 +33,8 @@ public class ExitScript : MonoBehaviour
 
     public void restart()
     {
-        
-       
 
         SceneManager.LoadScene(UIScript.sceneCurrent);
-
-
     }
 
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
 }

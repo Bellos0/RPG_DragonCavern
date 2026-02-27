@@ -2,14 +2,18 @@ using UnityEngine;
 
 public class EnemyScript : Common
 {
-   [SerializeField] GameObject[] itemDrop;
+    [SerializeField] GameObject[] itemDrop;
     bool playerDetected;
     [SerializeField] protected float startX;
     float MaxDistance;
+
+    [Space]
+    [SerializeField] HealBarFloat healbarEnemy;
+
     protected override void Awake()
     {
         base.Awake();
-        
+        healbarEnemy = GetComponentInChildren<HealBarFloat>();
         MaxDistance = 2f;
     }
     // Start is called before the first frame update
@@ -19,11 +23,15 @@ public class EnemyScript : Common
     {
         base.Start();
         startX = transform.position.x;
+        healbarEnemy.UpdateHealBar(currentHP, maxHP);
+
+
     }
 
     // Update is called once per frame
     protected override void Update()
     {
+        healbarEnemy.UpdateHealBar(currentHP, maxHP);
         HandleCollision();
         HandleAnimator();
         HandleFlip();
@@ -37,6 +45,16 @@ public class EnemyScript : Common
     {
         base.HandleCollision();
         playerDetected = Physics2D.OverlapCircle(transform.position, attackRadius, whatisTarget);
+    }
+
+    protected override void TakeDamage(int damage)
+    {
+        base.TakeDamage(damage);
+        healbarEnemy.UpdateHealBar(currentHP,maxHP);
+        if (currentHP <= 0)
+        {
+            Destroy(healbarEnemy.gameObject, 0);
+        }
     }
 
     protected override void HandleAttack()
@@ -64,16 +82,38 @@ public class EnemyScript : Common
             Flip();
     }
 
+
+    [ContextMenu("Die Trigger")]
     protected override void Die()
     {
         DropItem();
         base.Die();
-        
+
     }
 
+
+    /// <summary>
+    /// su dung de drop item sau khi monter chet.
+    /// 
+    /// </summary>
     void DropItem()
     {
-        int index = Random.Range(0, itemDrop.Length);
-        Instantiate(itemDrop[index], new Vector3(transform.position.x, transform.position.y +3f, transform.position.z), Quaternion.identity);
+        int index = Random.Range(0, itemDrop.Length + 5);
+
+        if (index != 0 || index != 1 || index != 2)
+        {
+            return;
+        }
+        else
+            Instantiate(itemDrop[index], new Vector3(transform.position.x, transform.position.y + 3f, transform.position.z), Quaternion.identity);
+    }
+
+    public float GetCurrentEnemyHP()
+    {
+        return currentHP;
+    }
+    public float GetMaxEnemyHP()
+    {
+        return maxHP;
     }
 }

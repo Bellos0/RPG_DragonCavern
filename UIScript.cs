@@ -10,18 +10,32 @@ public class UIScript : MonoBehaviour
     [SerializeField] TextMeshProUGUI playerHPIndex;
     [SerializeField] TextMeshProUGUI playerMaxHP;
     float PlayerHP;
+
+    public static string sceneCurrent;
     public static UIScript service;
-   public static string sceneCurrent;
+    [Space]
+    [Space]
+    [Space]
     [SerializeField] GameObject MenuPanel;
     [SerializeField] PlayerScript playerScript;
+    EnemyScript enemyScript;
     public ExitScript exitScript;
     public LogicalScript logicalScript;
+
+    [Space]
+    [Space]
+    [Space]
+    [SerializeField] TextMeshProUGUI EnemyHPIndex;
+    [SerializeField] TextMeshProUGUI EnemyMaxHP;
+    float EnemyHP;
+
 
     private void Awake()
     {
         service = this;
         exitScript = ExitScript.service;
         logicalScript = LogicalScript.instance;
+        enemyScript = GameObject.FindAnyObjectByType<EnemyScript>();
     }
 
     private void Start()
@@ -38,6 +52,16 @@ public class UIScript : MonoBehaviour
         {
             MenuPanel.SetActive(true);
         }
+
+        //Handle_EnemyHPIndex();
+    }
+
+    private void Handle_EnemyHPIndex()
+    {
+        int CurrentEnemyHP = Convert.ToInt32(enemyScript.GetCurrentEnemyHP());
+        EnemyHP = CurrentEnemyHP;
+        EnemyHPIndex.text = EnemyHP.ToString();
+        EnemyMaxHP.text ="/"+ enemyScript.GetMaxEnemyHP().ToString();
     }
 
     /// <summary>
@@ -71,27 +95,27 @@ public class UIScript : MonoBehaviour
         sceneCurrent = SceneManager.GetActiveScene().name;
         SceneManager.LoadScene(2);
     }
-    
 
-   
+
+
 
     public void PlayerHP_UI()
     {
-        playerHPIndex.text = getPlayerHP();
-        playerMaxHP.text = getMaxHP();
+        playerHPIndex.text = getCurrentPlayerHP();
+        playerMaxHP.text = getMaxPlayerHP();
     }
 
-    public string getPlayerHP()
+    public string getCurrentPlayerHP()
     {
-        int currentHP = Convert.ToInt32(playerScript.GetHP());
-        PlayerHP = playerScript.GetHP();
-        return $"{currentHP} ";
+        int CurrentPlayerHP = Convert.ToInt32(playerScript.GetCurrentPlayerHP());
+       // PlayerHP = playerScript.GetHP();
+        return $"{CurrentPlayerHP} ";
     }
 
-    public string getMaxHP()
+    public string getMaxPlayerHP()
     {
-        int maxHP = Convert.ToInt32(playerScript.GetMaxHP());
-        return $"/{maxHP} ";
+        int maxPlayerHP = Convert.ToInt32(playerScript.GetMaxPlayerHP());
+        return $"/{maxPlayerHP} ";
     }
 
 }

@@ -1,12 +1,17 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class PlayerScript : Common
 {
     Vector2 playerVel;
     private string sceneCurrent;
     public static PlayerScript Instance;
+    public HealBarFloat healBarFloat;
     [SerializeField] public UIScript UIScript;
+    int bonusDamage = 0;
+    [Space]
+    [SerializeField] protected Slider sliderHeal; // slider bar Heal tren screen, dang nhu HUD trong dota
 
     public string SceneCurrent { get => sceneCurrent; set => sceneCurrent = value; }
 
@@ -16,15 +21,20 @@ public class PlayerScript : Common
 
         Instance = this;
         strenght = 6;
-        
+
     }
 
     protected override void Start()
     {
         base.Start();
         sceneCurrent = SceneManager.GetActiveScene().name;
-
+        sliderHeal.maxValue = maxHP;
+        sliderHeal.value = CurrentHP;
+        healBarFloat.UpdateHealBar(CurrentHP, maxHP);
     }
+
+   
+
     // Update is called once per frame
     protected override void Update()
     {
@@ -35,13 +45,23 @@ public class PlayerScript : Common
         Motion(5f);
         Jump(isGrounded);
         playerVel = rb.velocity;
+        GetCurrentPlayerHP();
     }
 
-    public float GetMaxHP() => maxHP;
-    public float GetHP() => CurrentHP;
+
+    
+
+    public float GetMaxPlayerHP() => maxHP;
+    public float GetCurrentPlayerHP() => CurrentHP;
 
 
-    protected override void TakeDamage(int damage) => base.TakeDamage(damage);
+    protected override void TakeDamage(int damage)
+    {
+        base.TakeDamage(damage);
+        sliderHeal.value = CurrentHP;
+        healBarFloat.UpdateHealBar(CurrentHP, maxHP);
+        
+    }
 
     protected override void HandleAttack()
     {
@@ -60,9 +80,17 @@ public class PlayerScript : Common
         }
     }
 
-    public void SoftAttack() => TakeDamage(2);
+    public void SoftAttack()
+    {
+        TakeDamage(2 + bonusDamage);
+        Debug.Log(2 + " " + bonusDamage);
+    }
 
-    public void HeavyAttack() => TakeDamage(4);
+    public void HeavyAttack()
+    {
+        TakeDamage(4 + bonusDamage);
+        Debug.Log(4 + " " + bonusDamage);
+    }
 
 
     /// <summary>
@@ -83,7 +111,7 @@ public class PlayerScript : Common
         {
             if (Input.GetKeyDown(KeyCode.W))
             {
-                float jumpF = 6f;
+                float jumpF = 8f;
                 rb.velocity = Vector2.up * jumpF;
             }
         }
@@ -99,10 +127,45 @@ public class PlayerScript : Common
     /// <param name="collision"></param>
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        CurrentHP += 2 * logicalScript.levelIndex;
-        if (CurrentHP > maxHP)
-            CurrentHP = maxHP;
-        Destroy(collision.gameObject, 2f);
+        //CurrentHP += 2 * logicalScript.levelIndex;
+        //if (CurrentHP > maxHP)
+        //    CurrentHP = maxHP;
+        //Destroy(collision.gameObject, 2f);
+
+
+        /*
+         * hien tai thu nghiem debug.log tra ra ket qua: Chest  player, chestRed Player.
+         * set thu dieu kien if de xem tuong ung cac chest drop, thi co hien thi.
+         * trang thai dang test la trang thai so 2
+         */
+
+        ItemScript item = collision.gameObject.GetComponent<ItemScript>();
+
+        if (item != null)
+        {
+            switch (item.itemtype)
+            {
+                case ItemScript.ItemType.Chest:
+                    CurrentHP += item.itemPoint;
+                    if (CurrentHP > maxHP)
+                        CurrentHP = maxHP;
+                    Debug.Log("Chest actived " + item.itemPoint);
+                    Destroy(collision.gameObject, 0.1f);
+                    break;
+                case ItemScript.ItemType.ChestRed:
+                    CurrentHP += item.itemPoint;
+                    if (CurrentHP > maxHP)
+                        CurrentHP = maxHP;
+                    Debug.Log("ChestRed actived " + item.itemPoint);
+                    Destroy(collision.gameObject, 0.1f);
+                    break;
+                case ItemScript.ItemType.Coin:
+                    bonusDamage += item.itemPoint;
+                    Debug.Log("Treasure actived " + item.itemPoint);
+                    Destroy(collision.gameObject, 0.1f);
+                    break;
+            }
+        }
 
 
     }

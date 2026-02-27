@@ -23,10 +23,17 @@ public class LogicalScript : MonoBehaviour
         public float posX, posY, posZ, HP;
 
     }
+
+
+    /// <summary>
+    /// Doan nay dung de luu trang thai cua player, bao gom HP, toa do xyz, level scene hien tai
+    /// tat ca duoc luu vao file json, vi tri se do Application.persistentDataPath cua Unity generated ra.
+    /// </summary>
+    /// <param name="player"></param>
     public void Save(PlayerScript player)
     {
         SaveData data = new SaveData();
-        data.HP = player.GetHP();
+        data.HP = player.GetCurrentPlayerHP();
         data.posX = player.transform.position.x;
         data.posY = player.transform.position.y;
         data.posZ= player.transform.position.z;
@@ -39,6 +46,13 @@ public class LogicalScript : MonoBehaviour
 
     }
 
+
+    /// <summary>
+    /// Load file save tu Application.persistentDataPath, 
+    /// neu file ton tai thi se doc du lieu tu file va set lai trang thai cho player, 
+    /// bao gom HP, toa do xyz, level scene hien tai
+    /// </summary>
+    /// <param name="player"></param>
     public void LoadSave(PlayerScript player)
     {
         string path = Application.persistentDataPath + "savefile.json";

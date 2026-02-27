@@ -1,14 +1,19 @@
 using System;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Common : MonoBehaviour
 {
     protected Rigidbody2D rb;
     protected Collider2D cd;
     protected Animator anim;
+
+
+    
+
     private static Common instance;
-  public  LogicalScript logicalScript;
+    public LogicalScript logicalScript;
 
     [Space]
     [Header("Attack Settings")]
@@ -16,14 +21,12 @@ public class Common : MonoBehaviour
     [SerializeField] protected float attackRadius = 0;
     [SerializeField] protected float groundDistance;
     [SerializeField] protected Transform attackPoint;
-    protected enum AttackType { None, Soft, Heavy }
-    protected AttackType currentAttack;
 
     [Space]
     [Header("Object Index")]
     [SerializeField] protected float maxHP;
     [SerializeField] protected int strenght = 6;
-    [SerializeField] private float currentHP;
+    [SerializeField] protected float currentHP;
     protected bool faceRight = true;
     [SerializeField] protected int EfaceR = 1;
     protected bool isMove = true;
@@ -32,6 +35,8 @@ public class Common : MonoBehaviour
     [Header("Ground Check")]
     [SerializeField] protected LayerMask whatisGround;
     protected bool isGrounded;
+    protected enum AttackType { None, Soft, Heavy }
+    protected AttackType currentAttack;
 
     public float CurrentHP { get => currentHP; set => currentHP = value; }
 
@@ -50,11 +55,11 @@ public class Common : MonoBehaviour
         logicalScript = GameObject.FindAnyObjectByType<LogicalScript>();
     }
     // Start is called before the first frame update
-   protected virtual void Start()
+    protected virtual void Start()
     {
-        maxHP = strenght*logicalScript.levelIndex*5f;
-        CurrentHP = maxHP;  
-
+        maxHP = strenght * logicalScript.levelIndex * 5f;
+        CurrentHP = maxHP;
+        
     }
 
     // Update is called once per frame
@@ -86,9 +91,9 @@ public class Common : MonoBehaviour
 
     public void EnableMotion(bool enable) => isMove = enable;
 
-    protected virtual void HeavyAttack() => TakeDamage(Convert.ToInt32(logicalScript.levelIndex*1.5f));
+    protected virtual void HeavyAttack() => TakeDamage(Convert.ToInt32(logicalScript.levelIndex * 1.5f));
 
-    protected virtual void SoftAttack() => TakeDamage(logicalScript.levelIndex*1);
+    protected virtual void SoftAttack() => TakeDamage(logicalScript.levelIndex * 1);
 
     protected virtual void HandleAnimator()
     {
@@ -106,7 +111,8 @@ public class Common : MonoBehaviour
 
     protected virtual void TakeDamage(int damage)
     {
-        CurrentHP =(int)(CurrentHP - damage*logicalScript.levelIndex*0.8f);
+        CurrentHP = (int)(CurrentHP - damage * logicalScript.levelIndex * 0.8f);
+        
         if (CurrentHP <= 0)
             Die();
     }
@@ -167,6 +173,7 @@ public class Common : MonoBehaviour
                 common.TakeDamage(a + 1);
             }
         }
+
     }
 
     public void Boss_TakeDamage(int damage)
@@ -177,7 +184,7 @@ public class Common : MonoBehaviour
             Common common = item.GetComponent<Common>();
             if (common != null)
             {
-               common.TakeDamage(damage);
+                common.TakeDamage(damage);
             }
         }
     }

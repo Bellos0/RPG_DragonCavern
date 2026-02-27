@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class CamScriptScen2 : MonoBehaviour
@@ -11,15 +9,15 @@ public class CamScriptScen2 : MonoBehaviour
 
     private void LateUpdate()
     {
-        Vector3 campoint = target.transform.position+offset;
+        Vector3 campoint = target.transform.position + offset;
         float smooth = 5f;
-     Vector3 smoothPos=   Vector3.Lerp(transform.position, campoint, smooth * Time.deltaTime);
+        Vector3 smoothPos = Vector3.Lerp(transform.position, campoint, smooth * Time.deltaTime);
         if (target != null)
         {
             Vector3 camMove = new Vector3(smoothPos.x, smoothPos.y, -10f);
             transform.position = camMove;
         }
         else
-            transform.position = new Vector3(0,0, -10f);
+            transform.position = new Vector3(0, 0, -10f);
     }
 }
