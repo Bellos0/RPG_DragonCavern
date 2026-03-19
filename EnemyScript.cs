@@ -8,12 +8,13 @@ public class EnemyScript : Common
     float MaxDistance;
 
     [Space]
-    [SerializeField] HealBarFloat healbarEnemy;
+    [SerializeField] protected LifeIndexFloat_HP healbarEnemy;
+    protected int CreatureFactor; // he so nhan diem kinh nghiem khi tieu diet quai vat
 
     protected override void Awake()
     {
         base.Awake();
-        healbarEnemy = GetComponentInChildren<HealBarFloat>();
+        healbarEnemy = GetComponentInChildren<LifeIndexFloat_HP>();
         MaxDistance = 2f;
     }
     // Start is called before the first frame update
@@ -47,10 +48,10 @@ public class EnemyScript : Common
         playerDetected = Physics2D.OverlapCircle(transform.position, attackRadius, whatisTarget);
     }
 
-    protected override void TakeDamage(int damage)
+    protected override void Enemy_TakeDamage()
     {
-        base.TakeDamage(damage);
-        healbarEnemy.UpdateHealBar(currentHP,maxHP);
+        base.Enemy_TakeDamage();
+        healbarEnemy.UpdateHealBar(currentHP, maxHP);
         if (currentHP <= 0)
         {
             Destroy(healbarEnemy.gameObject, 0);
@@ -88,6 +89,9 @@ public class EnemyScript : Common
     {
         DropItem();
         base.Die();
+        ReturnExp();
+        logicalScript.DeathSignal = 1;
+        Debug.Log(gameObject.name + " Exp Point: " + ReturnExp());
 
     }
 
@@ -116,4 +120,14 @@ public class EnemyScript : Common
     {
         return maxHP;
     }
+
+
+    public float ReturnExp()
+    {
+
+        float expPoint = strength * logicalScript.levelIndex * CreatureFactor;
+        return expPoint;
+
+    }
+
 }

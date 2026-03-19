@@ -7,11 +7,13 @@ public class LogicalScript : MonoBehaviour
     public int respawnCodition;
     public static LogicalScript instance;
     public int levelIndex;
+    public int DeathSignal;
 
     private void Awake()
     {
         instance = this;
         respawnCodition = 0;
+        DeathSignal = 0;
     }
 
     [System.Serializable]
@@ -36,12 +38,12 @@ public class LogicalScript : MonoBehaviour
         data.HP = player.GetCurrentPlayerHP();
         data.posX = player.transform.position.x;
         data.posY = player.transform.position.y;
-        data.posZ= player.transform.position.z;
+        data.posZ = player.transform.position.z;
         data.levelIndex = levelIndex;
         data.sceneName = player.SceneCurrent;
 
         string jsonSave = JsonUtility.ToJson(data);
-        File.WriteAllText(Application.persistentDataPath+ "/savefile.json", jsonSave);
+        File.WriteAllText(Application.persistentDataPath + "/savefile.json", jsonSave);
         Debug.Log(Application.persistentDataPath);
 
     }
@@ -63,7 +65,7 @@ public class LogicalScript : MonoBehaviour
             player.CurrentHP = data.HP;
             player.transform.position = new Vector3(data.posX, data.posY, data.posZ);
             levelIndex = data.levelIndex;
-            respawnCodition  = data.respawnCodition;
+            respawnCodition = data.respawnCodition;
             player.SceneCurrent = data.sceneName;
 
 

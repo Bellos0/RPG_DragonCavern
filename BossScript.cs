@@ -9,14 +9,16 @@ public class BossScript : EnemyScript
     {
         enemyScript = GameObject.FindObjectOfType<EnemyScript>();
         base.Awake();
-        
+
     }
 
     protected override void Start()
     {
-        strenght = 10;
+        strength = 10;
         base.Start();
-        
+        CreatureFactor = 30;
+        rawDamage = (int)(strength * 2f);
+
     }
 
     // Update is called once per frame
@@ -33,12 +35,12 @@ public class BossScript : EnemyScript
     {
         rb.velocity = new Vector2(EfaceR * movespeed, rb.velocity.y);
         float distanceX = Mathf.Abs(transform.position.x - startX);
-       
-        if (distanceX >= enemyScript.GetMaxDistance() )
+
+        if (distanceX >= enemyScript.GetMaxDistance())
         {
             rb.velocity *= -1;
             startX = transform.position.x;
-            
+
         }
     }
 

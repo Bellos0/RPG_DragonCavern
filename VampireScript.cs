@@ -1,14 +1,12 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
 public class VampireScript : EnemyScript
 {
     // Start is called before the first frame update
     protected override void Start()
     {
-        strenght = 4;
+        strength = 4;
         base.Start();
+        CreatureFactor = 20;
+        rawDamage = (int)(strength * 1.5f);
     }
 
     // Update is called once per frame
@@ -19,5 +17,6 @@ public class VampireScript : EnemyScript
         HandleFlip();
         Motion(1f);
         HandleAttack();
+        healbarEnemy.UpdateHealBar(currentHP, maxHP);
     }
 }

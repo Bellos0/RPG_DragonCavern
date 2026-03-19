@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class UIScript : MonoBehaviour
 {
@@ -9,6 +10,11 @@ public class UIScript : MonoBehaviour
 
     [SerializeField] TextMeshProUGUI playerHPIndex;
     [SerializeField] TextMeshProUGUI playerMaxHP;
+    [SerializeField] TextMeshProUGUI playerLevel;
+    [SerializeField] TextMeshProUGUI playerStr;
+    [SerializeField] TextMeshProUGUI playerAgi;
+    [SerializeField] TextMeshProUGUI playerVit;
+    [SerializeField] TextMeshProUGUI playerEng;
     float PlayerHP;
 
     public static string sceneCurrent;
@@ -17,6 +23,7 @@ public class UIScript : MonoBehaviour
     [Space]
     [Space]
     [SerializeField] GameObject MenuPanel;
+    [SerializeField] GameObject StatementPanel;
     [SerializeField] PlayerScript playerScript;
     EnemyScript enemyScript;
     public ExitScript exitScript;
@@ -25,9 +32,12 @@ public class UIScript : MonoBehaviour
     [Space]
     [Space]
     [Space]
-    [SerializeField] TextMeshProUGUI EnemyHPIndex;
-    [SerializeField] TextMeshProUGUI EnemyMaxHP;
-    float EnemyHP;
+    [SerializeField] Slider playerHP;
+    [SerializeField] Slider playerMP;
+    [SerializeField] protected Slider sliderExp; // slider bar Mana tren screen, dang nhu HUD trong dota
+    [SerializeField]
+    TextMeshProUGUI LevelMonitor
+       ;
 
 
     private void Awake()
@@ -53,15 +63,20 @@ public class UIScript : MonoBehaviour
             MenuPanel.SetActive(true);
         }
 
-        //Handle_EnemyHPIndex();
+        if (Input.GetKeyDown(KeyCode.C))
+        {
+            StatementPanel.SetActive(true);
+        }
+
+
     }
 
     private void Handle_EnemyHPIndex()
     {
         int CurrentEnemyHP = Convert.ToInt32(enemyScript.GetCurrentEnemyHP());
-        EnemyHP = CurrentEnemyHP;
-        EnemyHPIndex.text = EnemyHP.ToString();
-        EnemyMaxHP.text ="/"+ enemyScript.GetMaxEnemyHP().ToString();
+        //EnemyHP = CurrentEnemyHP;
+        //EnemyHPIndex.text = EnemyHP.ToString();
+        //EnemyMaxHP.text = "/" + enemyScript.GetMaxEnemyHP().ToString();
     }
 
     /// <summary>
@@ -96,19 +111,48 @@ public class UIScript : MonoBehaviour
         SceneManager.LoadScene(2);
     }
 
-
+    public void CloseMenuPanel() => MenuPanel.SetActive(false);
+    public void CloseStatementPanel() => StatementPanel.SetActive(false);
 
 
     public void PlayerHP_UI()
     {
         playerHPIndex.text = getCurrentPlayerHP();
         playerMaxHP.text = getMaxPlayerHP();
+        playerHP.value = playerScript.GetCurrentPlayerHP();
+        playerHP.maxValue = playerScript.GetMaxPlayerHP();
+        playerMP.value = playerScript.GetCurrentPlayerMP();
+        playerMP.maxValue = playerScript.GetMaxPlayerMP();
+        sliderExp.maxValue = playerScript.MaxExp;
+        playerStr.text = playerScript.GetStrIndex().ToString();
+        playerAgi.text = playerScript.Agility.ToString();
+        playerVit.text = playerScript.Vitality.ToString();
+        playerEng.text = playerScript.Energy.ToString();
+        playerLevel.text = playerScript.Level.ToString();
+        AddExperiencePoint();
+        LevelMonitor.text = playerScript.Level.ToString();
+    }
+
+    private void AddExperiencePoint()
+    {
+        if (logicalScript.DeathSignal != 0)
+        {
+            playerScript.CurrentExp += enemyScript.ReturnExp();
+            sliderExp.value = playerScript.CurrentExp;
+            if (playerScript.CurrentExp >= playerScript.MaxExp)
+            {
+                playerScript.LevelUp();
+                playerScript.CurrentExp = 0;
+                sliderExp.value = 0;
+            }
+            logicalScript.DeathSignal = 0;
+        }
     }
 
     public string getCurrentPlayerHP()
     {
         int CurrentPlayerHP = Convert.ToInt32(playerScript.GetCurrentPlayerHP());
-       // PlayerHP = playerScript.GetHP();
+        // PlayerHP = playerScript.GetHP();
         return $"{CurrentPlayerHP} ";
     }
 
@@ -117,5 +161,7 @@ public class UIScript : MonoBehaviour
         int maxPlayerHP = Convert.ToInt32(playerScript.GetMaxPlayerHP());
         return $"/{maxPlayerHP} ";
     }
+
+
 
 }

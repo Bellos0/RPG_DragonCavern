@@ -1,7 +1,5 @@
-using System;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class Common : MonoBehaviour
 {
@@ -10,7 +8,7 @@ public class Common : MonoBehaviour
     protected Animator anim;
 
 
-    
+
 
     private static Common instance;
     public LogicalScript logicalScript;
@@ -23,13 +21,20 @@ public class Common : MonoBehaviour
     [SerializeField] protected Transform attackPoint;
 
     [Space]
-    [Header("Object Index")]
+    [Header("Common Object Index")]
     [SerializeField] protected float maxHP;
-    [SerializeField] protected int strenght = 6;
+    [SerializeField] protected float strength = 6;
     [SerializeField] protected float currentHP;
     protected bool faceRight = true;
     [SerializeField] protected int EfaceR = 1;
     protected bool isMove = true;
+
+
+    [Space]
+    [Header("Mana Player Index")]
+    [SerializeField] protected float currentMP;
+    [SerializeField] protected float maxMP;
+
 
     [Space]
     [Header("Ground Check")]
@@ -37,8 +42,15 @@ public class Common : MonoBehaviour
     protected bool isGrounded;
     protected enum AttackType { None, Soft, Heavy }
     protected AttackType currentAttack;
+    protected int bonusDamage = 0;
+    protected int _damaged = 0;
+    protected int rawDamage = 1;
 
     public float CurrentHP { get => currentHP; set => currentHP = value; }
+    protected float CurrentMP { get => currentMP; set => currentMP = value; }
+
+    //protected float CurrentMP { get => currentMP; set => currentMP = value; }
+    protected float MaxMP { get => maxMP; set => maxMP = value; }
 
     //------------------------
 
@@ -57,9 +69,11 @@ public class Common : MonoBehaviour
     // Start is called before the first frame update
     protected virtual void Start()
     {
-        maxHP = strenght * logicalScript.levelIndex * 5f;
+        maxHP = strength * logicalScript.levelIndex * 5f;
         CurrentHP = maxHP;
-        
+
+
+
     }
 
     // Update is called once per frame
@@ -91,9 +105,15 @@ public class Common : MonoBehaviour
 
     public void EnableMotion(bool enable) => isMove = enable;
 
-    protected virtual void HeavyAttack() => TakeDamage(Convert.ToInt32(logicalScript.levelIndex * 1.5f));
+    protected virtual void HeavyAttack(AttackType signal)
+    {
+        Player_TakeDamage(signal);
+    }
 
-    protected virtual void SoftAttack() => TakeDamage(logicalScript.levelIndex * 1);
+    protected virtual void SoftAttack(AttackType signal)
+    {
+        Player_TakeDamage(signal);
+    }
 
     protected virtual void HandleAnimator()
     {
@@ -108,18 +128,43 @@ public class Common : MonoBehaviour
     }
 
 
+    /// <summary>
+    /// player gay damage cho ke dich, method nay se duoc goi trong animation de ghi nhan khung hinh gay damage len muc tieu
+    /// them nua method nay cung su dung de player gay sat thuong len ke dich.
+    /// dua swwich case de phan biet dang tan cong soft hay heavy.
+    /// </summary>
+    /// <param name="signalAtack"></param>
+    /// 
 
-    protected virtual void TakeDamage(int damage)
+    //todo: radamage se duoc tinh lai de dua them tham so str, agi vao cong thuc tinh luong sat thuong gay ra. noi bay gio player se co 4 thong so nhu trong MU.
+    protected virtual void Player_TakeDamage(AttackType attacktypeSignal)
     {
-        CurrentHP = (int)(CurrentHP - damage * logicalScript.levelIndex * 0.8f);
-        
+        switch (attacktypeSignal)
+        {
+            case AttackType.Soft:
+                CurrentHP = (int)(CurrentHP - rawDamage - logicalScript.levelIndex * 0.8f);
+
+                break;
+            case AttackType.Heavy:
+                CurrentHP = (int)(CurrentHP - rawDamage * 1.5 - logicalScript.levelIndex * 0.8f);
+
+                break;
+
+        }
+        Debug.Log(gameObject.name + " take damage " + rawDamage + " " + logicalScript.levelIndex);
+        if (CurrentHP <= 0)
+            Die();
+    }
+    protected virtual void Enemy_TakeDamage()
+    {
+        CurrentHP = (int)(CurrentHP - rawDamage * logicalScript.levelIndex * 0.8f);
+        Debug.Log(gameObject.name + " take damage " + bonusDamage + " " + rawDamage + " " + logicalScript.levelIndex + " Enemy_TakeDamage");
         if (CurrentHP <= 0)
             Die();
     }
 
     protected virtual void Die()
     {
-        //throw new NotImplementedException();
         anim.enabled = false;
         cd.enabled = false;
         rb.gravityScale = 20;
@@ -144,13 +189,13 @@ public class Common : MonoBehaviour
             {
                 if (currentAttack == AttackType.Soft) // dung bien trang thai de kich hoat tan cong, dung bien keydown la khong the do frame khi bam chuot va trong animation la khac nhau
                 {
-                    common.SoftAttack();
-                    // Debug.Log(gameObject.name + "soft attacked");
+                    common.SoftAttack(AttackType.Soft);
+                    Debug.Log(gameObject.name + " common soft attacked" + " " + bonusDamage + " " + rawDamage + " " + logicalScript.levelIndex);
                 }
                 if (currentAttack == AttackType.Heavy)
                 {
-                    common.HeavyAttack();
-                    // Debug.Log(gameObject.name + "heavy attacked");
+                    common.HeavyAttack(AttackType.Heavy);
+                    Debug.Log(gameObject.name + "common  heavy attacked " + " " + bonusDamage + " " + rawDamage + " " + logicalScript.levelIndex);
                 }
 
             }
@@ -166,11 +211,11 @@ public class Common : MonoBehaviour
             Common common = enemy.GetComponent<Common>();
             if (common != null)
             {
-                common.TakeDamage(a);
+                common.Enemy_TakeDamage();
             }
             if (common != null && enemyCol.Count() > 3)
             {
-                common.TakeDamage(a + 1);
+                common.Enemy_TakeDamage();
             }
         }
 
@@ -184,7 +229,7 @@ public class Common : MonoBehaviour
             Common common = item.GetComponent<Common>();
             if (common != null)
             {
-                common.TakeDamage(damage);
+                common.Enemy_TakeDamage();
             }
         }
     }

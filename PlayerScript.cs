@@ -5,35 +5,87 @@ using UnityEngine.UI;
 public class PlayerScript : Common
 {
     Vector2 playerVel;
+    float Current_Exp;
+    float maxExp;
+    float level;
     private string sceneCurrent;
-    public static PlayerScript Instance;
-    public HealBarFloat healBarFloat;
-    [SerializeField] public UIScript UIScript;
-    int bonusDamage = 0;
+    public LifeIndexFloat_HP healBarFloat;
+    public LifeIndexFloat_MP manaBarFloat;
+
+    float timer = 0f;
+    float timeDelay = 3f;
+    float currentTime = 0f;
+
     [Space]
+    [Header("Player Index Appdex")]
+    [SerializeField] private float agility;
+    [SerializeField] private float vitality;
+    [SerializeField] private float energy;
+
+    [Space]
+    [Header("UI component")]
     [SerializeField] protected Slider sliderHeal; // slider bar Heal tren screen, dang nhu HUD trong dota
+    [SerializeField] protected Slider sliderMana; // slider bar Mana tren screen, dang nhu HUD trong dota
+
+
+
+
+
+    [Space]
+    [Header("Script comunication")]
+    [SerializeField] public UIScript UIScript;
+    public static PlayerScript Instance;
+    private int lvup_Condition = 0;
 
     public string SceneCurrent { get => sceneCurrent; set => sceneCurrent = value; }
+    public float CurrentExp { get => Current_Exp; set => Current_Exp = value; }
+    public float MaxExp { get => maxExp; set => maxExp = value; }
+    public float Level { get => level; set => level = value; }
+    public float Agility { get => agility; set => agility = value; }
+    public float Vitality { get => vitality; set => vitality = value; }
+    public float Energy { get => energy; set => energy = value; }
+
+
+
+    // TODO: - dinh rawdamage ban dau o ham start de no co gia tri khoi dau khi bat dau, nhung khi len level thi trang thai rawdamage se duoc cap nhat lai khi ay se can 1 ham tra ve gia tri de rawdamage co the duoc tinh lai.
+    // trong common thi player_takedamage la ham co virtual roi, thi sang day overide lai no cap nhat rawdamage theo cong thuc moi de co the thuc hien lai damage 1 cach cu the nhat.
+
 
     protected override void Awake()
     {
         base.Awake();
 
         Instance = this;
-        strenght = 6;
-
+        strength = 6f;
+        agility = 4f;
+        vitality = 5f;
+        energy = 3f;
+        MaxExp = logicalScript.levelIndex * 1000;
+        CurrentExp = 0;
     }
 
     protected override void Start()
     {
-        base.Start();
+
+        rawDamage = (int)(strength * 1.2f + agility * 0.5f);
+
+        maxHP = (strength * .6f + vitality * .8f) * logicalScript.levelIndex * 3f;
+        CurrentHP = maxHP;
+
+        maxMP = energy * logicalScript.levelIndex * 4;
+        currentMP = maxMP;
+
         sceneCurrent = SceneManager.GetActiveScene().name;
         sliderHeal.maxValue = maxHP;
         sliderHeal.value = CurrentHP;
         healBarFloat.UpdateHealBar(CurrentHP, maxHP);
+        manaBarFloat.UpdateManaBar(CurrentMP, maxMP);
+        timer = 0;
+        currentTime = timer;
+        level = 1;
     }
 
-   
+
 
     // Update is called once per frame
     protected override void Update()
@@ -46,21 +98,55 @@ public class PlayerScript : Common
         Jump(isGrounded);
         playerVel = rb.velocity;
         GetCurrentPlayerHP();
+        healBarFloat.UpdateHealBar(CurrentHP, maxHP);
+        manaBarFloat.UpdateManaBar(CurrentMP, maxMP);
+        getCurrentTime();
+        RestoreMP_HP();
+        GetStrIndex();
+
+    }
+    /// <summary>   
+    /// tra gia gia tri strength, khong can cho cac thong so khac vi da co property de return gia tri roi,
+    /// strength xuat hien o common class nen moi can phai capture no sau do return ra ngoai de doc duoc tri
+
+
+    public float GetStrIndex() => strength;
+
+    private void RestoreMP_HP()
+    {
+        currentTime += timer + Time.deltaTime;
+        if (currentTime > timeDelay)
+        {
+            CurrentMP += 2f;
+            currentHP += 2f;
+            if (CurrentHP > maxHP)
+                CurrentHP = maxHP;
+            if (CurrentMP > maxMP)
+                CurrentMP = maxMP;
+            currentTime = 0;
+        }
+
     }
 
-
-    
+    public float getCurrentTime() => currentTime;
 
     public float GetMaxPlayerHP() => maxHP;
     public float GetCurrentPlayerHP() => CurrentHP;
+    public float GetCurrentPlayerMP() => CurrentMP;
+    public float GetMaxPlayerMP() => maxMP;
 
-
-    protected override void TakeDamage(int damage)
+    public void LevelUp()
     {
-        base.TakeDamage(damage);
-        sliderHeal.value = CurrentHP;
-        healBarFloat.UpdateHealBar(CurrentHP, maxHP);
-        
+        level++;
+        UpdateState();
+    }
+
+    private void UpdateState()
+    {
+        strength += 2f;
+        agility += 1f;
+        vitality += 1f;
+        energy += 1f;
     }
 
     protected override void HandleAttack()
@@ -68,30 +154,31 @@ public class PlayerScript : Common
         // base.HandleAttack();
         if (Input.GetKeyDown(KeyCode.Mouse0))
         {
-            anim.SetTrigger("softAttack");
-            currentAttack = AttackType.Soft;
-            // Debug.Log("Soft Attack");
+            //if (currentMP <= 0)
+            {
+                anim.SetTrigger("softAttack");
+                currentAttack = AttackType.Soft;
+
+                // Debug.Log("Soft Attack");
+            }
+
+        }
+        if (CurrentMP <= 0)
+        {
+            return;
         }
         if (Input.GetKeyDown(KeyCode.Mouse1))
         {
             anim.SetTrigger("heavyAttack");
             currentAttack = AttackType.Heavy;
+            CurrentMP -= 4;
             // Debug.Log("Heavy Attack");
         }
-    }
 
-    public void SoftAttack()
-    {
-        TakeDamage(2 + bonusDamage);
-        Debug.Log(2 + " " + bonusDamage);
-    }
 
-    public void HeavyAttack()
-    {
-        TakeDamage(4 + bonusDamage);
-        Debug.Log(4 + " " + bonusDamage);
-    }
 
+
+    }
 
     /// <summary>
     /// method nay dung de tra ra gia tri van toc cua player
@@ -169,5 +256,6 @@ public class PlayerScript : Common
 
 
     }
+
 
 }

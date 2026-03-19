@@ -3,8 +3,6 @@ using UnityEngine.SceneManagement;
 
 public class ExitScript : MonoBehaviour
 {
-
-
     public static ExitScript service;
     public UIScript uiScript;
     // Start is called before the first frame update
@@ -12,17 +10,6 @@ public class ExitScript : MonoBehaviour
     {
         service = this;
     }
-    void Start()
-    {
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
     public void exit()
     {
         Application.Quit();
@@ -33,7 +20,6 @@ public class ExitScript : MonoBehaviour
 
     public void restart()
     {
-
         SceneManager.LoadScene(UIScript.sceneCurrent);
     }
 
