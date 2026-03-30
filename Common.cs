@@ -47,10 +47,11 @@ public class Common : MonoBehaviour
     protected int rawDamage = 1;
 
     public float CurrentHP { get => currentHP; set => currentHP = value; }
-    protected float CurrentMP { get => currentMP; set => currentMP = value; }
+    public float CurrentMP { get => currentMP; set => currentMP = value; }
 
     //protected float CurrentMP { get => currentMP; set => currentMP = value; }
-    protected float MaxMP { get => maxMP; set => maxMP = value; }
+    public float MaxMP { get => maxMP; set => maxMP = value; }
+    public float MaxHP { get => maxHP; set => maxHP = value; }
 
     //------------------------
 

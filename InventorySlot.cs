@@ -1,8 +1,33 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class InventorySlot : MonoBehaviour, IDropHandler
 {
+    public Image image;
+    public Color selectColor, notSelectColor;
+
+    private void Awake()
+    {
+        DeSelect();
+    }
+    /// <summary>
+    /// marking doi mau slot khi ta lua chon o trong trong inventory.
+    /// </summary>
+    public void Select()
+    {
+        image.color = selectColor;
+    }
+
+
+    /// <summary>
+    /// chuyen mau de marking khi lua chon vao cac slot trong inventory
+    /// </summary>
+    public void DeSelect()
+    {
+        image.color = notSelectColor;
+    }
+
     public void OnDrop(PointerEventData eventData)
     {
 

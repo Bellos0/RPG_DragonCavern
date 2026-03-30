@@ -3,13 +3,13 @@ using UnityEngine;
 public class SpawnEnemy : MonoBehaviour
 {
 
-    [SerializeField] GameObject[] spawnObject;
-    [SerializeField] Transform[] spawnPointsArray;
+    [SerializeField] GameObject[] spawnObject; // list cac loai monster de spawn
+    [SerializeField] Transform[] spawnPointsArray; // toa do cac point monster spawn
     float spawnerTime = 5f;
     float timeDelay;
     private float currentTime;
     LogicalScript logicalScript;
-   [SerializeField] private int SpawnLimited;
+    [SerializeField] private int SpawnLimited;
 
     private void Awake()
     {
@@ -27,7 +27,7 @@ public class SpawnEnemy : MonoBehaviour
         Instantiate(EnemyObject, spawnPoint, Quaternion.identity);
 
 
-        
+
     }
 
     private GameObject SpawnCreature()

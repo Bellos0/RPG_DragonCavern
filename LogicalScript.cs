@@ -8,12 +8,61 @@ public class LogicalScript : MonoBehaviour
     public static LogicalScript instance;
     public int levelIndex;
     public int DeathSignal;
+    public PlayerScript playerScript;
 
     private void Awake()
     {
         instance = this;
         respawnCodition = 0;
         DeathSignal = 0;
+    }
+
+
+    private void Update()
+    {
+        if (InventoryManager.Instance.SelectedSlot >= 0)
+            ConsumeSelectItem();
+        // Item item = InventoryManager.Instance.GetSelectedItem(false); // lua chon item trong inventory toolbar
+        /*
+         * trong doan nay can 1 doan code de co the su dung su dung item da duoc chon,
+         * kieu la co item name roi, thi se co dang itemtype and item action, tu day dua ra cac doan su dung hop ly
+         */
+
+    }
+
+    public void ConsumeSelectItem()
+    {
+        Debug.Log("consume item begin");
+        Item item = InventoryManager.Instance.GetSelectedItem(true); // lua chon item trong inventory toolbar va xoa item do khoi inventory
+        if (item != null)
+            ApplyItemEffect(item);
+
+        Debug.Log("consume item end");
+    }
+
+
+
+    void ApplyItemEffect(Item item)
+    {
+        if (item != null)
+            switch (item.type)
+            {
+                case Item.ItemType.rsHeal:
+                    playerScript.CurrentHP += 5;
+                    if (playerScript.CurrentHP == playerScript.MaxHP)
+                        playerScript.CurrentHP = playerScript.MaxHP;
+                    Debug.Log("Heal item used, current HP: " + playerScript.CurrentHP);
+                    break;
+                case Item.ItemType.rsMana:
+                    playerScript.CurrentMP += 5;
+                    if (playerScript.CurrentMP == playerScript.MaxMP)
+                        playerScript.CurrentMP = playerScript.MaxMP;
+                    Debug.Log("Mana item used, current MP: " + playerScript.CurrentMP);
+                    break;
+                default:
+                    Debug.Log("item has no effect");
+                    break;
+            }
     }
 
     [System.Serializable]

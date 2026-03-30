@@ -1,13 +1,13 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
-[CreateAssetMenu(menuName = "ScriptableObjects/Item")]
+[CreateAssetMenu(menuName = "ScriptableObjects/Item")] // dong nay tao cai menu tao moi item nhanh khi bam trong phan project. string co the doi, nhung cu de the di.
 public class Item : ScriptableObject
 {
 
     [Header("Only Gameplay")]
     public TileBase tile; // show graphic on the map, not use in inventory
-    public ItemType type; // itemtype, action, range khong su dung. cai nay co the dung cho nhung item khac nhu tool, weapon, food, etc. de phan biet item. conf trong inventory thi k can den no
+    public ItemType type; // itemtype, action, range khong su dung. cai nay co the dung cho nhung item khac nhu tool, weapon, food, etc. de phan biet item. con trong inventory thi k can den no
     public ActionType actionType;
     public Vector2Int range = new Vector2Int(1, 1);
 
@@ -17,13 +17,13 @@ public class Item : ScriptableObject
 
     [Header("Both Gameplay and Inventory")]
     public Sprite image; // show item on inventory
-}
-public enum ItemType
-{
-    BuildingBlock, Tool, rsHeal, rsMana
-}
+    public enum ItemType
+    {
+        rsHeal, rsMana
+    }
 
-public enum ActionType
-{
-    dig, mine, swallow
+    public enum ActionType
+    {
+        swallow
+    }
 }

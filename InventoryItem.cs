@@ -11,10 +11,11 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IEndDragHandler, 
 
 {
     public Image image;
-
+    [SerializeField] public Text countText;  //hine thi so luong item trong inventory.
 
 
     [HideInInspector] public Item item;
+    [HideInInspector] public int count = 1;
     [HideInInspector] public Transform parentAfterDrag;
 
 
@@ -42,16 +43,22 @@ public class InventoryItem : MonoBehaviour, IBeginDragHandler, IEndDragHandler, 
     {
         item = newItem;
         image.sprite = newItem.image;// hien thi hinh anh cua item thay cho set mac dinh cua image inventoryitem.
+        RefreshCountItem();
     }
 
-
+    public void RefreshCountItem()
+    {
+        countText.text = count.ToString();
+        bool countShow = count > 1;
+        countText.gameObject.SetActive(countShow);
+    }
 
 
     void IBeginDragHandler.OnBeginDrag(PointerEventData eventData)
     {
         Debug.Log("Begin Drag");
         parentAfterDrag = transform.parent; // set cho parentafterdrag la vi tri ban dau cua object minh tuong tac, luu lai vi tri cuc bo ban dau cua object. no se duoc su dung sau khi qua trinh drag ket thuc, de set lai parent cua object ve vi tri ban dau cua no, hay o tren cung trong thu tu hien thi cua UI Unity.
-        transform.SetParent(transform.root); // set lam cha(parent) cho object, o day la object duoc gan voi script. transform.root se tra ve transform goc cua doi tuong, nhin theo cay thu muc thi no chinh la canvas. boi vay, khi thao tac keo tha thi doi tuong se duoc hien thi tren cung theo thu tu uuw tien hien thi trong UI cua unity. no tranh cho truong hop khi keo tha nhung den cac vi tri khac trong canvas thi doi tuong bi che khuat boi doi tuong khac.
+        transform.SetParent(transform.root); // set lam cha(parent) cho object, o day la object duoc gan voi script. transform.root se tra ve transform goc cua doi tuong, nhin theo cay thu muc thi no chinh la canvas. boi vay, khi thao tac keo tha thi doi tuong se duoc hien thi tren cung theo thu tu uu tien hien thi trong UI cua unity. no tranh cho truong hop khi keo tha nhung den cac vi tri khac trong canvas thi doi tuong bi che khuat boi doi tuong khac.
         transform.SetAsLastSibling();// sau khi gan cho object(transform) thanh con cua root(canvas to nhat o cay thu muc cua no), thi ta set no la thanh vien cuoi cung duoc ve, thanh vien duoc ve cuoi cung thi se duoc hien thi tren cung trong UI cua unity. 
         image.raycastTarget = false; // tat no di de su kien ondrop co the di xuyen qua, hay co the noi la no mo khoa cho ta tuong tac voi object
     }
