@@ -12,18 +12,52 @@ public class Item : ScriptableObject
     public Vector2Int range = new Vector2Int(1, 1);
 
     [Header("Only UI")]
+    public string nameItem;
+    public float HP;
+    public float MP;
+    public float str;
+    public float agi;
+    public float vit;
+    public float eng;
     public bool stackable = true; // item co de stack len nhau hay khong, cai nay chi de hien thi tren inventory, khong lien quan den gameplay
+
+    public bool isWearable = true;
 
 
     [Header("Both Gameplay and Inventory")]
-    public Sprite image; // show item on inventory
+    public Sprite Sprite_image; // show item on inventory
     public enum ItemType
     {
-        rsHeal, rsMana
+        Heal, Mana, Armor, Weapon, Asseccory, Chest, ChestRed, Coin, Head, Pant, Boots, Gloves
     }
 
     public enum ActionType
     {
-        swallow
+        swallow, wearable, notWearable
+    }
+
+
+
+    public void Use(PlayerScript player)
+    {
+
+        switch (type)
+        {
+            case Item.ItemType.Heal:
+                player.CurrentHP += 5;
+                if (player.CurrentHP == player.MaxHP)
+                    player.CurrentHP = player.MaxHP;
+                Debug.Log("Heal item used, current HP: " + player.CurrentHP);
+                break;
+            case Item.ItemType.Mana:
+                player.CurrentMP += 5;
+                if (player.CurrentMP == player.MaxMP)
+                    player.CurrentMP = player.MaxMP;
+                Debug.Log("Mana item used, current MP: " + player.CurrentMP);
+                break;
+            default:
+                Debug.Log("item has no effect");
+                break;
+        }
     }
 }

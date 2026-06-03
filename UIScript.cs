@@ -23,8 +23,11 @@ public class UIScript : MonoBehaviour
     [Space]
     [Space]
     [SerializeField] GameObject MenuPanel;
+    [SerializeField] GameObject Main_Inventory_Group;
+    [SerializeField] GameObject BTN_show_MainInventory;
     [SerializeField] GameObject StatementPanel;
     [SerializeField] PlayerScript playerScript;
+    // [SerializeField] GameObject Equipment_Inventory;
     EnemyScript enemyScript;
     public ExitScript exitScript;
     public LogicalScript logicalScript;
@@ -38,7 +41,7 @@ public class UIScript : MonoBehaviour
     [SerializeField]
     TextMeshProUGUI LevelMonitor
        ;
-
+    private int signal;
 
     private void Awake()
     {
@@ -67,8 +70,31 @@ public class UIScript : MonoBehaviour
         {
             StatementPanel.SetActive(true);
         }
+        //ShowInventory();
+        //CloseInventory();
+    }
+
+    public void CloseInventory()
+    {
+        if (signal == 1)
+        {
+
+            Main_Inventory_Group.SetActive(false);
+            BTN_show_MainInventory.SetActive(true);
+            signal = 0;
+        }
+    }
 
 
+    public void ShowInventory()
+    {
+        signal = 0;
+        //if (Input.GetKeyDown(KeyCode.I))
+        {
+            Main_Inventory_Group.SetActive(true);
+            BTN_show_MainInventory.SetActive(false);
+            signal = 1;
+        }
     }
 
     private void Handle_EnemyHPIndex()

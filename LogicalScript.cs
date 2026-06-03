@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 public class LogicalScript : MonoBehaviour
 {
-    public int respawnCodition;
+    public int respawnCondition;
     public static LogicalScript instance;
     public int levelIndex;
     public int DeathSignal;
@@ -13,15 +13,15 @@ public class LogicalScript : MonoBehaviour
     private void Awake()
     {
         instance = this;
-        respawnCodition = 0;
+        // respawnCondition = 0;
         DeathSignal = 0;
     }
 
 
     private void Update()
     {
-        if (InventoryManager.Instance.SelectedSlot >= 0)
-            ConsumeSelectItem();
+        //if (InventoryManager.Instance.SelectedSlot >= 0)
+        //        ConsumeSelectItem();
         // Item item = InventoryManager.Instance.GetSelectedItem(false); // lua chon item trong inventory toolbar
         /*
          * trong doan nay can 1 doan code de co the su dung su dung item da duoc chon,
@@ -30,40 +30,40 @@ public class LogicalScript : MonoBehaviour
 
     }
 
-    public void ConsumeSelectItem()
-    {
-        Debug.Log("consume item begin");
-        Item item = InventoryManager.Instance.GetSelectedItem(true); // lua chon item trong inventory toolbar va xoa item do khoi inventory
-        if (item != null)
-            ApplyItemEffect(item);
+    //public void ConsumeSelectItem()
+    //{
+    //    Debug.Log("consume item begin");
+    //    Item item = InventoryManager.instance.GetSelectedItem(true); // lua chon item trong inventory toolbar va xoa item do khoi inventory
+    //    if (item != null)
+    //        item.Use(playerScript); // su dung item da duoc chon, truyen player vao de su dung item do len player
 
-        Debug.Log("consume item end");
-    }
+    //    Debug.Log("consume item end");
+    //}
 
 
 
-    void ApplyItemEffect(Item item)
-    {
-        if (item != null)
-            switch (item.type)
-            {
-                case Item.ItemType.rsHeal:
-                    playerScript.CurrentHP += 5;
-                    if (playerScript.CurrentHP == playerScript.MaxHP)
-                        playerScript.CurrentHP = playerScript.MaxHP;
-                    Debug.Log("Heal item used, current HP: " + playerScript.CurrentHP);
-                    break;
-                case Item.ItemType.rsMana:
-                    playerScript.CurrentMP += 5;
-                    if (playerScript.CurrentMP == playerScript.MaxMP)
-                        playerScript.CurrentMP = playerScript.MaxMP;
-                    Debug.Log("Mana item used, current MP: " + playerScript.CurrentMP);
-                    break;
-                default:
-                    Debug.Log("item has no effect");
-                    break;
-            }
-    }
+    //void ApplyItemEffect(Item item)
+    //{
+    //    if (item != null)
+    //        switch (item.type)
+    //        {
+    //            case Item.ItemType.rsHeal:
+    //                playerScript.CurrentHP += 5;
+    //                if (playerScript.CurrentHP == playerScript.MaxHP)
+    //                    playerScript.CurrentHP = playerScript.MaxHP;
+    //                Debug.Log("Heal item used, current HP: " + playerScript.CurrentHP);
+    //                break;
+    //            case Item.ItemType.rsMana:
+    //                playerScript.CurrentMP += 5;
+    //                if (playerScript.CurrentMP == playerScript.MaxMP)
+    //                    playerScript.CurrentMP = playerScript.MaxMP;
+    //                Debug.Log("Mana item used, current MP: " + playerScript.CurrentMP);
+    //                break;
+    //            default:
+    //                Debug.Log("item has no effect");
+    //                break;
+    //        }
+    //}
 
     [System.Serializable]
     public class SaveData
@@ -114,7 +114,7 @@ public class LogicalScript : MonoBehaviour
             player.CurrentHP = data.HP;
             player.transform.position = new Vector3(data.posX, data.posY, data.posZ);
             levelIndex = data.levelIndex;
-            respawnCodition = data.respawnCodition;
+            respawnCondition = data.respawnCodition;
             player.SceneCurrent = data.sceneName;
 
 
@@ -125,3 +125,5 @@ public class LogicalScript : MonoBehaviour
         }
     }
 }
+
+

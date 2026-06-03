@@ -2,7 +2,8 @@ using UnityEngine;
 
 public class EnemyScript : Common
 {
-    [SerializeField] GameObject[] itemDrop;
+    [SerializeField] Item[] itemDrop;
+    [SerializeField] GameObject[] itemPickup;
     bool playerDetected;
     [SerializeField] protected float startX;
     float MaxDistance;
@@ -102,14 +103,15 @@ public class EnemyScript : Common
     /// </summary>
     void DropItem()
     {
-        int index = Random.Range(0, itemDrop.Length + 5);
+        int index = Random.Range(0, itemDrop.Length);
 
-        if (index != 0 || index != 1 || index != 2)
-        {
-            return;
-        }
-        else
-            Instantiate(itemDrop[index], new Vector3(transform.position.x, transform.position.y + 3f, transform.position.z), Quaternion.identity);
+        //if (index != 0 || index != 1 || index != 2 || index != 3 || index != 4)
+        //{
+        //    return;
+        //}
+        //else
+        GameObject _itempickup = Instantiate(itemPickup[index], new Vector3(transform.position.x, transform.position.y + 3f, transform.position.z), Quaternion.identity);
+        _itempickup.GetComponent<ItemPickUp>().Initialized(itemDrop[index]);
     }
 
     public float GetCurrentEnemyHP()

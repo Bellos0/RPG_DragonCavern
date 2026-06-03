@@ -72,9 +72,6 @@ public class Common : MonoBehaviour
     {
         maxHP = strength * logicalScript.levelIndex * 5f;
         CurrentHP = maxHP;
-
-
-
     }
 
     // Update is called once per frame

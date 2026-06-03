@@ -206,56 +206,61 @@ public class PlayerScript : Common
             return;
     }
 
+
+
+
+
+
+    #region Old Collision 
     /// <summary>
     /// dung de trigger chest, reward khi player cham vao 1 cai gi do
     /// don gian nhat la hoi mau
     /// dung ontrigger o player khong phai o item, vi khi item drop xuong no cung se va cham voi map, cung tinhs la ontrigger vs map, nen se khong kich hoat duoc ontrigger neu de o item
     /// </summary>
     /// <param name="collision"></param>
-    private void OnTriggerEnter2D(Collider2D collision)
-    {
-        //CurrentHP += 2 * logicalScript.levelIndex;
-        //if (CurrentHP > maxHP)
-        //    CurrentHP = maxHP;
-        //Destroy(collision.gameObject, 2f);
+    //private void OnTriggerEnter2D(Collider2D collision)
+    //{
+    //    //CurrentHP += 2 * logicalScript.levelIndex;
+    //    //if (CurrentHP > maxHP)
+    //    //    CurrentHP = maxHP;
+    //    //Destroy(collision.gameObject, 2f);
 
 
-        /*
-         * hien tai thu nghiem debug.log tra ra ket qua: Chest  player, chestRed Player.
-         * set thu dieu kien if de xem tuong ung cac chest drop, thi co hien thi.
-         * trang thai dang test la trang thai so 2
-         */
+    //    /*
+    //     * hien tai thu nghiem debug.log tra ra ket qua: Chest  player, chestRed Player.
+    //     * set thu dieu kien if de xem tuong ung cac chest drop, thi co hien thi.
+    //     * trang thai dang test la trang thai so 2
+    //     */
 
-        ItemScript item = collision.gameObject.GetComponent<ItemScript>();
+    //    ItemPickUp item = collision.gameObject.GetComponent<ItemPickUp>();
 
-        if (item != null)
-        {
-            switch (item.itemtype)
-            {
-                case ItemScript.ItemType.Chest:
-                    CurrentHP += item.itemPoint;
-                    if (CurrentHP > maxHP)
-                        CurrentHP = maxHP;
-                    Debug.Log("Chest actived " + item.itemPoint);
-                    Destroy(collision.gameObject, 0.1f);
-                    break;
-                case ItemScript.ItemType.ChestRed:
-                    CurrentHP += item.itemPoint;
-                    if (CurrentHP > maxHP)
-                        CurrentHP = maxHP;
-                    Debug.Log("ChestRed actived " + item.itemPoint);
-                    Destroy(collision.gameObject, 0.1f);
-                    break;
-                case ItemScript.ItemType.Coin:
-                    bonusDamage += item.itemPoint;
-                    Debug.Log("Treasure actived " + item.itemPoint);
-                    Destroy(collision.gameObject, 0.1f);
-                    break;
-            }
-        }
-
-
-    }
-
+    //    if (item != null)
+    //    {
+    //        switch (item.itemtype)
+    //        {
+    //            case ItemPickUp.ItemType.Chest:
+    //                CurrentHP += item.itemPoint;
+    //                if (CurrentHP > maxHP)
+    //                    CurrentHP = maxHP;
+    //                Debug.Log("Chest actived " + item.itemPoint);
+    //                Destroy(collision.gameObject, 0.1f);
+    //                break;
+    //            case ItemPickUp.ItemType.ChestRed:
+    //                CurrentHP += item.itemPoint;
+    //                if (CurrentHP > maxHP)
+    //                    CurrentHP = maxHP;
+    //                Debug.Log("ChestRed actived " + item.itemPoint);
+    //                Destroy(collision.gameObject, 0.1f);
+    //                break;
+    //            case ItemPickUp.ItemType.Coin:
+    //                bonusDamage += item.itemPoint;
+    //                Debug.Log("Treasure actived " + item.itemPoint);
+    //                Destroy(collision.gameObject, 0.1f);
+    //                break;
+    //        }
+    //}
+    #endregion
 
 }
+
+

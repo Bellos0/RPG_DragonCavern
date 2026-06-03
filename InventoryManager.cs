@@ -1,170 +1,268 @@
 using UnityEngine;
 
 
-/// <summary>
-/// Class nay su dung de kiem soat toan bo logic cua inventory.
-/// them item, tao moi item, kiem tra item co the stack hay khong, kiem tra inventory con slot trong hay khong, lay item da duoc chon tren toolbar, etc.
-/// 
-/// </summary>
 public class InventoryManager : MonoBehaviour
 {
-    public static InventoryManager Instance;
+    [Header("References")]
+    public InventorySlot[] slots; // khai báo toàn bộ các slot trong inventory 
+    public static InventoryManager instance;
+    public GameObject itemPrefab;
+    int selectedSlot = -1; // slot đang được chọn, mặc định là -1 (không có slot nào được chọn)
+    public Item[] startItem; // mảng item khởi đầu, có thể setup trong inspector để thêm item vào inventory khi bắt đầu game
 
-    public Item[] startItem;
-
-    public InventorySlot[] inventorySlots; // khai bao tong so luong slot inventory, nem toan bo cac inventory slot vao day thi se ra so luong
-    public GameObject inventoryItemPrefab; // khai bao inventoryitem de clone nhu mong muon.
-    private int maxStackable = 5;
-
-    int selectedSlot = -1;
-    float timercooldown = 2f;
-    float lastInputtime = 0;
-
-    public int SelectedSlot { get => selectedSlot; set => selectedSlot = value; }
+    public PlayerScript player;
 
     private void Awake()
     {
-        Instance = this;
+        instance = this;
     }
-
     private void Start()
     {
-        foreach (Item item in startItem)
+        for (int i = 0; i < startItem.Length && i < slots.Length; i++)
         {
-            AddItem(item);
+            SpawnItem(startItem[i], slots[i]);
         }
     }
 
     private void Update()
     {
-        InpunKBToSelectedItemToolbar();
-
-
+        if (Input.GetKeyDown(KeyCode.Alpha1))
+        {
+            selectedSlot = 1;
+            UseItem(selectedSlot - 1);
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha2))
+        {
+            selectedSlot = 2;
+            UseItem(selectedSlot - 1);
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha3))
+        {
+            selectedSlot = 3;
+            UseItem(selectedSlot - 1);
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha4))
+        {
+            selectedSlot = 4;
+            UseItem(selectedSlot - 1);
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha5))
+        {
+            selectedSlot = 5;
+            UseItem(selectedSlot - 1);
+        }
     }
+
 
     /// <summary>
-    /// cach moi thay vi duyet tuan tu tung truong hop cua getkeydown, 
-    /// minh su dung dang inputstring va tien hanh ep kieu no de chuyen doi so.
-    /// con khong binh thung thi cu dung if else if de duyet tung keycode 1 2 3 cho tung phim cu the
-    /// </summary>
-    private void InpunKBToSelectedItemToolbar()
-    {
-        if (Time.time - lastInputtime < timercooldown)
-        {
-            return;
-        }
-        if (Input.inputString != null)
-        {
-            bool isNumber = int.TryParse(Input.inputString, out int number);
-            if (isNumber && number > 0 && number < 10)
-            {
-
-                ChangeSelectedSlot(number - 1);
-                lastInputtime = Time.time;
-            }
-        }
-    }
-
-    void ChangeSelectedSlot(int newValue) // newValue tuc la vi tri nao se duoc thay doi trang thai mau
-    {
-        if (SelectedSlot >= 0)
-        {
-            inventorySlots[SelectedSlot].DeSelect();
-        }
-        inventorySlots[newValue].Select();
-        SelectedSlot = newValue;
-    }
-
-    /// <summary>
-    /// them moi mot item vao trong inventory, thong qua duyet thu muc con,
-    /// de xac nhan vi tri do con trong hay khong.
+    /// add item vao empty slot
+    /// da xu ly duoc viec item bi ket lai 1 slot,
+    /// hoan thanh truong hop nay
     /// </summary>
     /// <param name="item"></param>
+    /// <param name="quantity"></param>
     /// <returns></returns>
-    public bool AddItem(Item item)
+    public bool AddItem(Item item, int quantity = 1)
     {
-        // stack item in inventory
-        /*
-         * y tuong la tao 1 slot la 1 trong so cac slot cua inventory tong.
-         * trong slot do co 1 item, kiem tra co hay khong bang cach getcompo in children, boi cach tao item trong slot no nhu cay thu muc, item la con cua slot. do vay khi getcomp in childrent, co item thi se != null va nguoc lai.
-         * kiem tra cac dieu kien, co item trong slot, item trong slot = item them vao, so luong nho hon gia tri lon nhat cho phep, item co the stack voi nhau
-         */
-        for (int j = 0; j < inventorySlots.Length; j++)
+        UnityEngine.Debug.Log("AddItem_emptySlot");
+        for (int i = 0; i < slots.Length; i++)
         {
-            InventorySlot slotStack = inventorySlots[j];
-            InventoryItem itemstack = slotStack.GetComponentInChildren<InventoryItem>();
-            if (itemstack != null && itemstack.item == item && itemstack.count < maxStackable && itemstack.item.stackable)
-
+            // nếu slot còn trống thì thêm item mới vào slot đó 
+            if (slots[i].currentItem == null)
             {
-                itemstack.count++;
-                itemstack.RefreshCountItem();
-                return true;
-            }
-        }
-
-
-
-        // find empty slot in inventory
-        for (int i = 0; i < inventorySlots.Length; i++)
-        {
-            InventorySlot slot = inventorySlots[i]; // khai bao cac vi tri cu the tung slot
-            InventoryItem itemInSlot = slot.GetComponentInChildren<InventoryItem>();
-            // khai bao cac item trong tung slot, cac item nay lay het cac method, thuoc tinh cua inventoryitem.
-            // boi vi la getcomponentinchildren boi vi slot |-> item, theo thu tu do, hien tai dang la slot, muon lay thuoc tinh cua script thi ta phai dung getcominchild moi truy xuat duoc den item, con chi getcom thi chi co the truy xuat den inventoryslot, ngay lap tuc bao null ngay
-            // truong hop iteminslot = null, tuc la no k co item nao trong do thi ta the them moi, con co item tra khong cho them moi
-            // su dung cho bai toan kiem tra inventory con cho trong hay khong
-            if (itemInSlot == null)
-            {
-                SpawnNewItem(item, slot);
+                GameObject newItemObj = Instantiate(itemPrefab, slots[i].Visual_Slot_transform);
+                newItemObj.transform.localPosition = Vector3.zero;
+                InventoryItem newItem = newItemObj.GetComponent<InventoryItem>();
+                newItem.itemData = item;
+                newItem.quantity = quantity;
+                newItem.imange.sprite = item.Sprite_image;
+                slots[i].currentItem = newItem;
                 return true;
             }
 
+            // truong hop slot da co item
+            // item do khong the stack duoc
+            if (slots[i].currentItem != null)
+            {
+                InventoryItem non_StackItem_current = slots[i].currentItem;
+                if (slots[i].currentItem.itemData == item && !item.stackable)
+                {
+                    for (int j = 0; j < slots.Length; j++)
+                    {
+                        if (slots[j].currentItem == null & j != i)
+                        {
+                            GameObject newStackItemGo = Instantiate(itemPrefab, slots[j].Visual_Slot_transform);
+                            newStackItemGo.transform.localPosition = Vector3.zero;
+                            InventoryItem new_noStack_ItemAdded = newStackItemGo.GetComponent<InventoryItem>();
+                            new_noStack_ItemAdded.itemData = item;
+                            new_noStack_ItemAdded.quantity = quantity;
+                            new_noStack_ItemAdded.imange.sprite = item.Sprite_image;
+                            slots[j].currentItem = new_noStack_ItemAdded;
+                            return true;
+                        }
+
+                    }
+                }
+            }
+
+
+
+            // truong hop slot da co item
+            // item do co the stack duoc
+            if (slots[i].currentItem != null)
+            {
+                InventoryItem stackItem = slots[i].Visual_Slot_transform.GetComponentInChildren<InventoryItem>();
+                if (item.stackable && stackItem.itemData == item)
+                {
+                    stackItem.quantity++;
+                    stackItem.RefreshQuanity();
+                    return true;
+                }
+            }
+
         }
+        UnityEngine.Debug.Log("AddItem_emptySlot false");
         return false;
     }
 
+    #region Sample additem voi 2 truong hop 
+    //public bool Additem_ExistSlot_NoneStack(Item item, int quantity = 1)
+    //{
+    //    UnityEngine.Debug.Log("Additem_ExistSlot_NoneStack");
+    //    for (int i = 0; i < slots.Length; i++)
+    //        // truong hop slot da co item
+    //        // item do khong the stack duoc
+    //        if (slots[i].currentItem != null)
+    //        {
+    //            InventoryItem non_StackItem_current = slots[i].currentItem;
+    //            if (slots[i].currentItem.itemData == item && item.stackable == false)
+    //            {
+    //                for (int j = 0; j < slots.Length; j++)
+    //                {
+    //                    if (slots[j].currentItem == null & j != i)
+    //                    {
+    //                        GameObject newStackItemGo = Instantiate(itemPrefab, slots[j].Visual_Slot_transform);
+    //                        newStackItemGo.transform.localPosition = Vector3.zero;
+    //                        InventoryItem new_noStack_ItemAdded = newStackItemGo.GetComponent<InventoryItem>();
+    //                        new_noStack_ItemAdded.itemData = item;
+    //                        new_noStack_ItemAdded.quantity = quantity;
+    //                        new_noStack_ItemAdded.imange.sprite = item.Sprite_image;
+    //                        slots[j].currentItem = new_noStack_ItemAdded;
+    //                        return true;
+    //                    }
+
+    //                }
+    //            }
+    //        }
+
+    //    return false;
+    //}
+
+    //public bool AddItem_existSlotStackable(Item item, int quanlity = 1)
+    //{
+    //    UnityEngine.Debug.Log("AddItem_existSlotStackable");
+    //    for (int i = 0; i < slots.Length; i++)
+    //        // truong hop slot da co item
+    //        // item do co the stack duoc
+    //        if (slots[i].currentItem != null)
+    //        {
+    //            InventoryItem stackItem = slots[i].Visual_Slot_transform.GetComponentInChildren<InventoryItem>();
+    //            if (item.stackable && stackItem.itemData == item)
+    //            {
+    //                stackItem.quantity++;
+    //                stackItem.RefreshQuanity();
+    //                return true;
+    //            }
+    //        }
+
+    //    return false;
+    //}
+    #endregion
+    public void RemoveItem(InventoryItem item)
+    {
+        foreach (InventorySlot slot in slots)
+        {
+            if (slot.currentItem == item)
+            {
+                Destroy(item.gameObject);
+                slot.currentItem = null;
+                return;
+            }
+        }
+    }
+
+    void SpawnItem(Item item, InventorySlot slot)
+    {
+        // đoạn này spawn tạo item hiện thị ra trên màn hình UI 
+        GameObject newItemSpawn = Instantiate(itemPrefab, slot.Visual_Slot_transform);
+        newItemSpawn.transform.localPosition += Vector3.zero;
+
+        // tạo liên kết data cho object được tạo ra với file itemdata.
+        InventoryItem newItem = newItemSpawn.GetComponent<InventoryItem>();
+        newItem.itemData = item;
+        newItem.imange.sprite = item.Sprite_image;
+        slot.currentItem = newItem;
+    }
+
+
+    public void UseItem(int slotIndex)
+    {
+        if (slotIndex < 0)
+        {
+            return;
+        }
+
+
+        // doe ben duoi su dung de su dung item cho player.
+        // mac dinh no se su dung item dang non stackable, tuc la dung xong la xoa,
+        // truong hop ma item stackable thi tu nhay vao if ben trong
+
+        // dieu kien if co dien 
+        //if (slots[slotIndex].currentItem != null && slots[slotIndex].currentItem.itemData.actionType == Item.ActionType.swallow)
+
+        // dieu kien if dang hien da cua c#
+        if (slots[slotIndex].currentItem?.itemData?.actionType == Item.ActionType.swallow)
+        {
+            // dong nay goi method su dung item trong item.cs
+            slots[slotIndex].currentItem.itemData.Use(player);
+
+            // doan nay chi xu ly UI tuong tac voi nguoi dung
+            InventoryItem itemInSlot = slots[slotIndex].currentItem;
+            if (itemInSlot.itemData.stackable)
+            {
+                Debug.LogWarning("stackable item has used");
+                itemInSlot.quantity--;
+                if (itemInSlot.quantity > 0)
+                {
+
+                    itemInSlot.RefreshQuanity();
+                    return;
+                }
+
+            }
+
+            Debug.Log("None Stackable item has used");
+            EliminateItem(slotIndex, itemInSlot);
+
+        }
+        else
+        {
+            Debug.Log("truong hop current item null or actiontype # swallow");
+            return;
+        }
+
+
+    }
+
 
     /// <summary>
-    /// method nay su dung de them moi item vao trong inventory,
-    /// thong tuong se su dung khi them item mac dinh.
+    /// xoa bo item sau khi su dung
     /// </summary>
-    /// <param name="item"></param>
-    /// <param name="slot"></param>
-    void SpawnNewItem(Item item, InventorySlot slot)
+    /// <param name="slotIndex"></param>
+    /// <param name="itemInSlot"></param>
+    private void EliminateItem(int slotIndex, InventoryItem itemInSlot)
     {
-        GameObject newItemGo = Instantiate(inventoryItemPrefab, slot.transform);
-        InventoryItem inventoryItem = newItemGo.GetComponent<InventoryItem>();
-        inventoryItem.InitialiseItem(item);
+        Destroy(itemInSlot.gameObject);
+        slots[slotIndex].currentItem = null;
     }
-
-
-    public Item GetSelectedItem(bool use)
-    {
-        if (SelectedSlot < 0)
-        {
-            return null;
-        }
-        InventorySlot invenSlot = inventorySlots[SelectedSlot];
-        InventoryItem itemInSlot = invenSlot.GetComponentInChildren<InventoryItem>();
-        if (itemInSlot != null)
-        {
-            Item _item = itemInSlot.item;
-            if (use)
-            {
-                itemInSlot.count--;
-                if (itemInSlot.count <= 0)
-                {
-                    Destroy(itemInSlot.gameObject);
-                }
-                else
-                {
-
-                    itemInSlot.RefreshCountItem();
-                }
-            }
-            return _item;
-        }
-        return null;
-    }
-
 }

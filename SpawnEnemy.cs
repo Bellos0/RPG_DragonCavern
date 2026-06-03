@@ -47,10 +47,10 @@ public class SpawnEnemy : MonoBehaviour
 
     private void HandleSpawner()
     {
-        if (currentTime < 0 && logicalScript.respawnCodition < SpawnLimited)
+        if (currentTime < 0 && logicalScript.respawnCondition <= SpawnLimited)
         {
             Respawner();
-            logicalScript.respawnCodition++;
+            logicalScript.respawnCondition++;
             currentTime = spawnerTime;
         }
     }
